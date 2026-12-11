@@ -1,68 +1,76 @@
-# PHOENIX: what to say out loud (demo video, about 2½ minutes)
+# PHOENIX: demo video script (≈3 minutes)
 
-*Lines in italics are actions. Everything else, read it aloud.*
+Format: **1. The Problem → 2. Tech Stack → 3. Benchmark evaluation**.
+*Lines in italics are actions.* Everything else, read it aloud.
+**Before recording:** the app is open at http://localhost:5173. In another tab, open `BENCHMARK.md` on GitHub (https://github.com/vnmoorthy/phoenix/blob/main/BENCHMARK.md) or the deck at https://vnmoorthy.github.io/phoenix/deck/.
 
 ---
 
-**[Open on the app at http://localhost:5173]**
+## 1 · The Problem (~35 sec)
 
-> "Hi, I'm Moorthy, and this is **PHOENIX**: a chaos observatory for AI agents.
-> AI agents now run long, expensive, multi-step jobs. And the processes running them crash all the time: deploys, out-of-memory kills, rate limits.
-> When a normal agent crashes, it starts over from step one. It pays for every token again, and it repeats side effects, like buying the same data twice.
-> PHOENIX proves an agent can survive that."
+*Show deck slide 2 ("Agents die mid-task"), or just the app.*
 
-*Click **LAUNCH MISSION** (Human sign-off and Ghost Twin both ON).*
+> "Hi, I'm Moorthy. This is **PHOENIX**.
+> AI agents now run long, multi-step jobs that cost real money: research, refunds, bookings.
+> But the processes running them **die all the time**: deploys, out-of-memory kills, spot instances, rate limits.
+> When a normal agent crashes at step nine, it **starts over at step one**. It pays for every token again, and worse, it **repeats side effects**: it charges the card twice, refunds twice, buys the same data twice.
+> And today nobody can actually *see* or *prove* how their agent behaves when it fails. That's the problem PHOENIX solves."
 
-> "I'm launching a research mission. The same mission goes to two agents.
-> The gold one on top runs as a **durable workflow on Diagrid**. The blue one below is a **Ghost Twin**: the same agents, with no durability.
-> Here's the run ID, right here." *(point at the run ID under the title)*
+## 2 · Tech Stack (~45 sec)
 
-*Wait until 2 to 4 stars are gold.*
+*Show deck slide 5 (architecture), then switch to the app.*
 
-> "Each star is one step. The planner split the mission, and three scouts went out in parallel. Each scout **buys a dataset**, a real paid action.
-> These gold stars are completed steps."
+> "The core is **Diagrid Catalyst**, which runs **Dapr Workflows**. Our whole six-agent crew (a planner, three parallel scouts, an analyst, a writer, a critic, a human approver and a publisher) runs as one durable workflow. Every step is checkpointed in Diagrid.
+> What that enables: when the worker process is killed, a new process picks up **the same run** from Diagrid's history, without redoing finished work. It also gives us retry policies, parallel fan-out, and a human-approval step that can wait through a crash.
+> **Without Diagrid**, we'd have to build our own workflow engine, state store and replay logic. That's not something you do in a day.
+> We also use **Relate by Neo4j** as the agents' graph memory. The analyst writes facts with Cypher, and a **Cypher query decides** what the writer focuses on.
+> The agents run on **OpenAI gpt-6.3-astra**, and the **3D observatory** is React Three Fiber, streaming live events from a FastAPI control plane that can kill and resurrect workers on command."
 
-*Press **K** (KILL WORKER).*
+## 3 · Benchmark evaluation (~90 sec)
 
-> "Now I'm killing the worker. SIGKILL, mid-thought, no warning."
-> *(overlay appears)* "Both workers are dead."
+**The baseline.**
+
+*Click **LAUNCH MISSION**.*
+
+> "Here's how we evaluate it. Every mission runs **twice, side by side**: the gold lane is PHOENIX on Diagrid, and the blue lane is our **baseline**, the *Ghost Twin*. It's the exact same agents and the same model, written as a normal agent loop with retries but no durability."
+
+*Wait for 3–5 gold stars. Point at the run ID under the title.*
+
+> "This is the run ID. These gold stars are finished steps, and the scouts have each bought a dataset."
+
+**The failure.**
+
+*Press **K**.*
+
+> "Now I kill both workers, SIGKILL, mid-thought."
 
 *Wait for the resurrect.*
 
-> "A few seconds later, PHOENIX brings the worker back.
-> Look: it's the **same run ID**, and it **picks up exactly where it stopped**. The finished steps are marked **REUSED**. Nothing is done twice.
-> The ghost, meanwhile, went **back to zero** and is starting over."
+> "PHOENIX comes back on the **same run ID** and continues from the step it was on. The finished steps are marked **REUSED**. The baseline went **back to step one**."
 
 *Click the **Ledger** tab.*
 
-> "This is the proof. Every step shows which process ran it. The first steps ran on one process ID, the rest on a new one, and **zero steps were redone**."
+> "The ledger proves it: every step shows which process ran it. The first process did the early steps, the new process did the rest, and **zero steps were redone**."
 
-*When the Critic rejects round 1, click the **Critic** tab (optional).*
+**The numbers.**
 
-> "These are real agents. The critic rejected the first draft at 7 out of 10, and the writer fixed it."
+*Switch to BENCHMARK.md.*
 
-*When the **Human sign-off** card appears:*
+> "We benchmarked this on Diagrid with the real model: one control run with no failure, and three runs with a kill mid-mission.
+> With no failure, both lanes cost about the same, so the comparison is fair.
+> Under failure, the baseline **redid 6 steps** and made **6 duplicate paid charges**. PHOENIX redid **zero** and made **zero** duplicate charges.
+> Total cost went from **$8.11 to $5.04**, which is **38% less**, and every mission still completed."
 
-> "Now it's waiting for a human to approve. Watch: I'll **kill it again while it's waiting**."
+**The techniques.**
 
-*Press **K**, wait for the resurrect, then click **Approve & publish**.*
+> "Five techniques get us there:
+> one, **durable orchestration** on Diagrid: every step is checkpointed and replayed after a crash;
+> two, **retry policies** on every activity, which absorb rate limits and the step that was in flight;
+> three, **idempotency keys** on every paid action, so a retried step can never charge twice;
+> four, **idempotent graph writes** with Cypher MERGE in Relate;
+> and five, a **deterministic orchestrator** with parallel fan-out, so each scout is checkpointed separately."
 
-> "It came back, it was still waiting for me, and I approve. It publishes, exactly once."
+*Optional: open the **Score** tab or the Diagrid console run.*
 
-*Click the **Score** tab.*
-
-> "Final scorecard: **grade S**. Zero steps redone, duplicate charges prevented, and money saved compared to the ghost, which had to buy its data twice."
-
-*Optional: switch to the Diagrid console tab (Workflows → the run).*
-
-> "And this is Diagrid's own console showing the same run: the parallel scouts, the retries, and **completed**."
-
-> "PHOENIX: chaos-test any AI agent. **Agents that won't quit.** Thanks!"
-
----
-
-## The 15-second version (if you're short on time)
-
-> "PHOENIX runs a team of AI agents on Diagrid. I'm killing it mid-task. *(press K)*
-> It comes back on the same run and continues; zero work redone. The ghost without durability starts over and pays twice.
-> Agents that won't quit."
+> "PHOENIX gives every run a durability grade, and this one's an **S**.
+> **Chaos-test any AI agent. Agents that won't quit.** Thank you!"

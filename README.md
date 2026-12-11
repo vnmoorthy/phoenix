@@ -154,6 +154,20 @@ sequenceDiagram
 - **Durable timers and events:** the human gate is `wait_for_external_event`. It survives any number of restarts while it waits.
 - **Exactly-once at the edges:** activities are at-least-once by design, so every external side effect carries an **idempotency key** (`{run}:{step}:dataset`, `{run}:publish`). That's what makes a redelivered activity safe.
 
+## 📊 Benchmark: naive baseline vs PHOENIX (under failure)
+
+Same crew, same mission, same model (`gpt-6.3-astra`), run side by side on Diagrid Catalyst. The **baseline** is the Ghost Twin: a plain agent loop with retries, but no durable state and no idempotency keys. We ran 1 control mission (no failure) and 3 missions where both workers were SIGKILLed mid-mission.
+
+| Metric (3 killed missions) | Baseline (naive) | **PHOENIX (durable)** | Change |
+|---|---|---|---|
+| Missions completed | 3/3 | 3/3 | |
+| Steps redone after the crash | 6 | **0** | **−100%** |
+| Duplicate paid side effects | 6 | **0** | **−100%** |
+| LLM calls | 39 | **33** | −15% |
+| Total cost (LLM + data) | $8.11 | **$5.04** | **−38%** |
+
+With **no failure** both lanes cost the same ($1.68 each), so the gap is caused entirely by the crash. Full per-run table and method: [BENCHMARK.md](BENCHMARK.md). Reproduce with `uv run python scripts/benchmark.py --control 1 --kills 3`.
+
 ## 🧪 Proof: a real run on Diagrid Catalyst
 
 A live run: KILL while `analyze` is mid-flight, then human approval, against **Diagrid Catalyst** (`phx-2fae762c`):
