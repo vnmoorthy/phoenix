@@ -562,7 +562,17 @@ export async function init() {
   started = true
   const params = new URLSearchParams(location.search)
   const forced = params.get('mock') === '1'
-  const live = forced ? null : await probeLive()
+  // On a local machine the real backend is expected: retry patiently (it may be busy or restarting)
+  // instead of silently falling back to simulation. Static hosting (GitHub Pages) falls back fast.
+  const isLocal = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname)
+  let live: Awaited<ReturnType<typeof probeLive>> = null
+  if (!forced) {
+    const tries = isLocal ? 8 : 1
+    for (let i = 0; i < tries && !live; i++) {
+      live = await probeLive(isLocal ? 6000 : 2500)
+      if (!live && i < tries - 1) await new Promise((r) => setTimeout(r, 1500))
+    }
+  }
   if (live) {
     api = createLiveApi()
     set({ mode: 'live', mockReason: null })

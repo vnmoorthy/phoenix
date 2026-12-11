@@ -4,6 +4,7 @@ import { approve, dismissToast, setTab, useApp } from '../store'
 import { fmtSecs, shortId, useNow } from '../util'
 import { diagridUrl } from '../api'
 import { Check, Flame, Skull, XIcon } from './Icons'
+import { asset } from '../util'
 
 export function KillOverlay() {
   const dead = useApp((s) => s.fx.durableDead)
@@ -90,6 +91,20 @@ export function ResurrectOverlay() {
           exit={{ opacity: 0, y: -40 }}
           transition={{ delay: 0.6, type: 'spring', stiffness: 200, damping: 20 }}
         >
+          <motion.div
+            className="res-ring"
+            initial={{ scale: 0.2, opacity: 1 }}
+            animate={{ scale: 5.5, opacity: 0 }}
+            transition={{ delay: 0.6, duration: 1.3, ease: 'easeOut' }}
+          />
+          <motion.img
+            src={asset('phoenix_emblem.png')}
+            alt=""
+            className="res-emblem"
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: [0.4, 1.35, 1.15], opacity: [0, 0.95, 0.32] }}
+            transition={{ delay: 0.6, duration: 1.2, times: [0, 0.45, 1], ease: 'easeOut' }}
+          />
           <div className="ro-icon">
             <Flame size={56} />
           </div>

@@ -23,6 +23,7 @@ from .workflow import phoenix_mission  # noqa: E402
 sup = Supervisor()
 _client: wf.DaprWorkflowClient | None = None
 _cache: dict = {}
+_last_ok = 0.0
 
 
 def client() -> wf.DaprWorkflowClient:
@@ -207,10 +208,15 @@ def status():
     def probe():
         client().get_workflow_state("phoenix-healthcheck", fetch_payloads=False)
         return {"ok": True}
+    global _last_ok
     p = cached("probe", 10.0, probe)
+    if p.get("ok"):
+        _last_ok = time.time()
+    # one failed probe (e.g. gRPC hiccup while the supervisor forks a worker) is not an outage
+    connected = bool(p.get("ok")) or (time.time() - _last_ok < 45)
     return {
-        "catalyst": {"connected": bool(p.get("ok")), "project": GRPC.split("//")[-1].split(".")[0].replace("grpc-", "") if GRPC else "",
-                     "app_id": APP_ID, "grpc": GRPC, "error": p.get("error")},
+        "catalyst": {"connected": connected, "project": GRPC.split("//")[-1].split(".")[0].replace("grpc-", "") if GRPC else "",
+                     "app_id": APP_ID, "grpc": GRPC, "error": None if connected else p.get("error")},
         "workers": {k: w.status() for k, w in sup.workers.items()},
         "auto_resurrect_secs": RESURRECT_SECS, "model": MODEL,
     }

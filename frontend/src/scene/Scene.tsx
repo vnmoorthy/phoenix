@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { Bloom, ChromaticAberration, EffectComposer, HueSaturation, Vignette } from '@react-three/postprocessing'
-import type { ChromaticAberrationEffect, HueSaturationEffect } from 'postprocessing'
+import type { ChromaticAberrationEffect, HueSaturationEffect, VignetteEffect } from 'postprocessing'
 import * as THREE from 'three'
 import { Constellation } from './Constellation'
-import { EmberBurst, Nebula, PhoenixRise, StarDust } from './Particles'
+import { EmberBurst, HeroBackdrop, Nebula, PhoenixRise, ShootingStar, StarDust } from './Particles'
 import { getState, sceneFx, useApp } from '../store'
 import { STEP_BY_ID } from '../steps'
 import type { StepState } from '../types'
@@ -92,23 +92,29 @@ function Rig({ children }: { children: ReactNode }) {
 function Post() {
   const hue = useRef<HueSaturationEffect>(null)
   const ca = useRef<ChromaticAberrationEffect>(null)
+  const vig = useRef<VignetteEffect>(null)
   const caOffset = useMemo(() => new THREE.Vector2(0, 0), [])
   useFrame((_, dt) => {
     const now = performance.now() / 1000
     const target = sceneFx.dead ? -0.82 : 0
     if (hue.current) hue.current.saturation += (target - hue.current.saturation) * (1 - Math.exp(-Math.min(dt, 0.05) * (sceneFx.dead ? 6 : 2.5)))
     const k = now - sceneFx.killT
-    const g = k >= 0 && k < 0.9 ? Math.pow(1 - k / 0.9, 2) * 0.014 : 0
+    const g = k >= 0 && k < 0.6 ? Math.pow(1 - k / 0.6, 1.6) * 0.018 : 0
+    if (vig.current) {
+      const pulse = k >= 0 && k < 0.6 ? Math.sin((k / 0.6) * Math.PI) : 0
+      vig.current.darkness = 0.7 + pulse * 0.45
+      vig.current.offset = 0.22 + pulse * 0.18
+    }
     const r = now - sceneFx.resurrectT
     const g2 = r >= 0 && r < 0.6 ? (1 - r / 0.6) * 0.004 : 0
     if (ca.current) ca.current.offset.set(g + g2, (g + g2) * 0.5)
   })
   return (
     <EffectComposer multisampling={0}>
-      <Bloom mipmapBlur intensity={1.25} luminanceThreshold={0.32} luminanceSmoothing={0.25} radius={0.8} />
+      <Bloom mipmapBlur intensity={1.05} luminanceThreshold={0.42} luminanceSmoothing={0.18} radius={0.62} levels={7} />
       <ChromaticAberration ref={ca} offset={caOffset} radialModulation={false} modulationOffset={0} />
       <HueSaturation ref={hue} hue={0} saturation={0} />
-      <Vignette eskil={false} offset={0.22} darkness={0.72} />
+      <Vignette ref={vig} eskil={false} offset={0.22} darkness={0.7} />
     </EffectComposer>
   )
 }
@@ -207,8 +213,14 @@ export default function Scene() {
       >
         <color attach="background" args={['#05060a']} />
         <fog attach="fog" args={['#05060a', 40, 90]} />
+        <Suspense fallback={null}>
+          <HeroBackdrop />
+        </Suspense>
         <StarDust />
+        <StarDust count={900} near={12} far={22} size={0.13} speed={0.011} />
+        <StarDust count={2400} near={70} far={110} size={0.35} speed={0.003} />
         <Nebula />
+        <ShootingStar />
         <World />
         <OrbitControls makeDefault enablePan={false} autoRotate autoRotateSpeed={0.32} enableDamping dampingFactor={0.06} minPolarAngle={1.15} maxPolarAngle={1.85} rotateSpeed={0.5} />
         <ViewFitter />

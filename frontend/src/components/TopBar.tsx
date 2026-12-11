@@ -1,6 +1,5 @@
 import { useApp, retryLive } from '../store'
-import { fmtSecs, useNow } from '../util'
-import { Flame } from './Icons'
+import { asset, fmtSecs, useNow } from '../util'
 import type { Worker } from '../types'
 
 function WorkerPill({ name, w, lastPid, ghost }: { name: string; w: Worker | undefined; lastPid: number | null; ghost?: boolean }) {
@@ -41,7 +40,7 @@ export default function TopBar() {
   return (
     <header className="topbar glass">
       <div className="brand">
-        <Flame size={30} className="brand-flame" />
+        <img src={asset('phoenix_emblem.png')} alt="" className="brand-emblem" />
         <div>
           <div className="wordmark">PHOENIX</div>
           <div className="tagline">Chaos Observatory for AI Agents</div>

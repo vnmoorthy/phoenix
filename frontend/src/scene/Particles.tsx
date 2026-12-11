@@ -1,19 +1,77 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Billboard } from '@react-three/drei'
+import { Billboard, useTexture } from '@react-three/drei'
+import { asset } from '../util'
 import * as THREE from 'three'
 import { beamTex, dotTex, glowTex, shockGeo } from './textures'
 
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5
 
-export function StarDust({ count = 1800 }: { count?: number }) {
+/** the Blender hero render as a faint, slowly drifting nebula far behind the constellation */
+export function HeroBackdrop() {
+  const tex = useTexture(asset('hero.png'))
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 1
+  const ref = useRef<THREE.Mesh>(null)
+  useFrame((s) => {
+    const t = s.clock.elapsedTime
+    if (!ref.current) return
+    ref.current.position.x = Math.sin(t * 0.021) * 3
+    ref.current.position.y = 2 + Math.cos(t * 0.017) * 1.6
+    ref.current.rotation.z = Math.sin(t * 0.013) * 0.04
+  })
+  return (
+    <mesh ref={ref} position={[0, 2, -48]} scale={[132, 66, 1]}>
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial map={tex} color={new THREE.Color(0.42, 0.4, 0.46)} transparent opacity={0.14} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+    </mesh>
+  )
+}
+
+/** an occasional shooting star streaking across the background */
+export function ShootingStar() {
+  const ref = useRef<THREE.Mesh>(null)
+  const st = useRef({ next: 3 + Math.random() * 4, t0: -1, from: new THREE.Vector3(), dir: new THREE.Vector3() })
+  useFrame((s) => {
+    const t = s.clock.elapsedTime
+    const m = ref.current
+    if (!m) return
+    const S = st.current
+    if (S.t0 < 0 && t > S.next) {
+      S.t0 = t
+      S.from.set(-30 + Math.random() * 40, 8 + Math.random() * 10, -25 - Math.random() * 10)
+      S.dir.set(1, -0.35 - Math.random() * 0.3, 0).normalize()
+      m.rotation.z = Math.atan2(S.dir.y, S.dir.x)
+    }
+    const mat = m.material as THREE.MeshBasicMaterial
+    if (S.t0 >= 0) {
+      const k = (t - S.t0) / 1.1
+      if (k >= 1) {
+        S.t0 = -1
+        S.next = t + 5 + Math.random() * 9
+        mat.opacity = 0
+        return
+      }
+      m.position.copy(S.from).addScaledVector(S.dir, k * 38)
+      mat.opacity = Math.sin(k * Math.PI) * 0.9
+    } else mat.opacity = 0
+  })
+  return (
+    <mesh ref={ref} scale={[6, 0.06, 1]}>
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial map={beamTex} color={new THREE.Color(2.2, 2.0, 1.6)} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </mesh>
+  )
+}
+
+export function StarDust({ count = 1800, near = 22, far = 67, size = 0.22, speed = 0.006 }: { count?: number; near?: number; far?: number; size?: number; speed?: number }) {
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry()
     const p = new Float32Array(count * 3)
     const c = new Float32Array(count * 3)
     const palette = [new THREE.Color('#ffffff'), new THREE.Color('#9db4ff'), new THREE.Color('#ffd8a8'), new THREE.Color('#c4b5fd')]
     for (let i = 0; i < count; i++) {
-      const r = 22 + Math.random() * 45
+      const r = near + Math.random() * (far - near)
       const th = Math.random() * Math.PI * 2
       const ph = Math.acos(2 * Math.random() - 1)
       p[i * 3] = r * Math.sin(ph) * Math.cos(th)
@@ -25,14 +83,16 @@ export function StarDust({ count = 1800 }: { count?: number }) {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3))
     g.setAttribute('color', new THREE.BufferAttribute(c, 3))
     return g
-  }, [count])
+  }, [count, near, far])
   const ref = useRef<THREE.Points>(null)
-  useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.006
+  useFrame((s, dt) => {
+    if (!ref.current) return
+    ref.current.rotation.y += dt * speed
+    ref.current.rotation.x = Math.sin(s.clock.elapsedTime * 0.05) * speed * 4
   })
   return (
     <points ref={ref} geometry={geo}>
-      <pointsMaterial size={0.22} map={dotTex} vertexColors transparent depthWrite={false} sizeAttenuation blending={THREE.AdditiveBlending} />
+      <pointsMaterial size={size} map={dotTex} vertexColors transparent depthWrite={false} sizeAttenuation blending={THREE.AdditiveBlending} />
     </points>
   )
 }

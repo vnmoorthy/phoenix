@@ -57,3 +57,33 @@ function beam() {
   return t
 }
 export const beamTex = beam()
+
+/** soft 4-point lens-flare cross */
+function flare() {
+  const n = 256
+  const c = document.createElement('canvas')
+  c.width = c.height = n
+  const g = c.getContext('2d')!
+  g.globalCompositeOperation = 'lighter'
+  const ray = (horizontal: boolean) => {
+    const lg = horizontal ? g.createLinearGradient(0, 0, n, 0) : g.createLinearGradient(0, 0, 0, n)
+    lg.addColorStop(0, 'rgba(255,255,255,0)')
+    lg.addColorStop(0.5, 'rgba(255,255,255,0.9)')
+    lg.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = lg
+    const w = 3
+    if (horizontal) g.fillRect(0, n / 2 - w / 2, n, w)
+    else g.fillRect(n / 2 - w / 2, 0, w, n)
+  }
+  ray(true)
+  ray(false)
+  const rg = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2)
+  rg.addColorStop(0, 'rgba(255,255,255,0.0)')
+  rg.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = rg
+  g.fillRect(0, 0, n, n)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+export const flareTex = flare()

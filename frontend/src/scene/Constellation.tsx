@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { AGENT_COLORS, EDGES, STEP_BY_ID, STEP_DEFS, type StepDef } from '../steps'
 import type { StepState, StepStatus } from '../types'
 import { sceneFx } from '../store'
-import { arcGeo, glowTex, reusedGeo, sphereGeo } from './textures'
+import { arcGeo, flareTex, glowTex, reusedGeo, sphereGeo } from './textures'
 
 const DURABLE_COL: Record<StepStatus, string> = {
   pending: '#59627a', running: '#fff1c9', done: '#ffb347', retrying: '#ff6a00', waiting: '#60a5fa',
@@ -33,6 +33,7 @@ function Star({ def, st, ghost }: { def: StepDef; st: StepState | undefined; gho
   const halo = useRef<THREE.Sprite>(null)
   const ring = useRef<THREE.Mesh>(null)
   const reRing = useRef<THREE.Mesh>(null)
+  const flare = useRef<THREE.Sprite>(null)
   const col = useMemo(() => new THREE.Color('#444'), [])
   const tgt = useMemo(() => new THREE.Color(), [])
   const hcol = useMemo(() => new THREE.Color(), [])
@@ -134,6 +135,15 @@ function Star({ def, st, ghost }: { def: StepDef; st: StepState | undefined; gho
       const m = reRing.current.material as THREE.MeshBasicMaterial
       m.opacity = reused ? 0.55 + 0.25 * Math.sin(t * 2) : 0
     }
+    if (flare.current) {
+      const m = flare.current.material as THREE.SpriteMaterial
+      const on = status === 'done' ? (ghost ? 0.22 : 0.55) : status === 'running' ? 0.35 : 0
+      m.opacity += (on * (0.85 + 0.15 * Math.sin(t * 1.3)) - m.opacity) * (1 - Math.exp(-dt * 6))
+      m.color.set(pal[status]).multiplyScalar(1.6)
+      m.rotation = Math.sin(t * 0.2) * 0.08
+      const fs = (ghost ? 1.1 : 1.5) + 0.1 * Math.sin(t * 0.9)
+      flare.current.scale.set(fs, fs, 1)
+    }
   })
 
   return (
@@ -141,6 +151,9 @@ function Star({ def, st, ghost }: { def: StepDef; st: StepState | undefined; gho
       <mesh ref={core} geometry={sphereGeo}>
         <meshBasicMaterial toneMapped={false} transparent opacity={ghost ? 0.8 : 1} />
       </mesh>
+      <sprite ref={flare} scale={[1.5, 1.5, 1]}>
+        <spriteMaterial map={flareTex} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      </sprite>
       <sprite ref={halo} scale={[0.6, 0.6, 1]}>
         <spriteMaterial map={glowTex} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </sprite>
@@ -156,21 +169,31 @@ function Star({ def, st, ghost }: { def: StepDef; st: StepState | undefined; gho
   )
 }
 
+/** three staggered light packets flowing along an edge into the running step ("data flowing") */
 function Pulse({ curve, color }: { curve: THREE.QuadraticBezierCurve3; color: THREE.Color }) {
-  const ref = useRef<THREE.Sprite>(null)
+  const refs = [useRef<THREE.Sprite>(null), useRef<THREE.Sprite>(null), useRef<THREE.Sprite>(null)]
   const p = useMemo(() => new THREE.Vector3(), [])
   useFrame((s) => {
-    const k = (s.clock.elapsedTime * 0.9) % 1
-    curve.getPoint(k, p)
-    if (ref.current) {
-      ref.current.position.copy(p)
-      ;(ref.current.material as THREE.SpriteMaterial).opacity = Math.sin(k * Math.PI)
-    }
+    refs.forEach((r, i) => {
+      const k = (s.clock.elapsedTime * 0.75 + i / 3) % 1
+      const e = k * k * (3 - 2 * k)
+      curve.getPoint(e, p)
+      if (r.current) {
+        r.current.position.copy(p)
+        ;(r.current.material as THREE.SpriteMaterial).opacity = Math.sin(k * Math.PI)
+        const sc = 0.3 + 0.25 * Math.sin(k * Math.PI)
+        r.current.scale.set(sc, sc, 1)
+      }
+    })
   })
   return (
-    <sprite ref={ref} scale={[0.42, 0.42, 1]}>
-      <spriteMaterial map={glowTex} color={color} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-    </sprite>
+    <>
+      {refs.map((r, i) => (
+        <sprite key={i} ref={r} scale={[0.42, 0.42, 1]}>
+          <spriteMaterial map={glowTex} color={color} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        </sprite>
+      ))}
+    </>
   )
 }
 

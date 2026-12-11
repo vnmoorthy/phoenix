@@ -170,4 +170,7 @@ export function renderMarkdown(md: string): string {
 }
 
 /** live center-column rect, written by the layout and read by the 3D camera fitter */
+/** public asset URL that also works under a GitHub Pages sub-path */
+export const asset = (name: string) => `${import.meta.env.BASE_URL}${name}`
+
 export const layoutRef = { x: 0, y: 0, w: 1, h: 1, ready: false }
