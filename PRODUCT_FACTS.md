@@ -27,7 +27,7 @@ PHOENIX is a chaos-engineering observatory for AI agents:
 - **API:** FastAPI (Python 3.12). It owns the **Supervisor**, which spawns the durable worker and the ghost worker as separate OS processes, SIGKILLs them on demand and resurrects them after 3s.
 - **Durable worker:** a Dapr Workflow runtime (`dapr` 1.19 SDK, `dapr.ext.workflow`) connected straight to **Diagrid Catalyst** over gRPC/TLS with an App API token. No sidecar and no CLI needed. The workflow `phoenix_mission` is deterministic; every step is an activity with a RetryPolicy (6 attempts, exponential backoff). The fan-out of 3 parallel Scouts uses `when_all`. The human gate uses `wait_for_external_event("approval")`. Workflow instance ID = run ID.
 - **Ghost worker:** the same crew functions in a plain Python loop with an in-memory state and small in-process retries. Killed means it restarts the run from step 1 (a new "generation").
-- **LLM:** OpenAI `gpt-4.1-mini` (JSON mode for structured steps), with per-call token and $ accounting.
+- **LLM:** OpenAI `gpt-6.3-astra` (JSON mode for structured steps), with per-call token and $ accounting.
 - **Graph memory:** Relate by Neo4j (`relate-db`), one embedded `.rl` graph per run, with Cypher MERGE writes and a Cypher ranking query.
 - **Ledger:** SQLite (WAL) shared by all processes: events (the SSE stream), executions (one row per activity attempt, with PID, generation, tokens, cost), facts, purchases (side-effect ledger with idempotency keys), outbox (publish), kills, chaos tokens.
 - **Diagrid proof endpoint:** `/api/catalyst/{run}` returns the instance's runtime status and its history event types straight from Catalyst.
@@ -36,7 +36,7 @@ PHOENIX is a chaos-engineering observatory for AI agents:
 UI → `POST /api/missions` → API schedules `phoenix_mission` on Catalyst (instance_id = run id) and creates the ghost twin → Catalyst dispatches activities to the durable worker → activities write the ledger and events → API streams events over SSE → UI animates. KILL: UI → `POST /api/chaos {kind:'kill'}` → Supervisor SIGKILLs both workers → 3s later both resurrect → Catalyst re-dispatches the in-flight work, the orchestrator replays from history (completed activities are not re-executed), and the ghost starts from zero.
 
 ## Measured (from a real run)
-- A full mission (12 steps, ~11 LLM calls) takes ~60s with gpt-4.1-mini, at roughly $0.003–0.006 LLM cost plus $1.50 of dataset purchases.
+- A full mission (12 steps, ~11 LLM calls) takes ~60s with gpt-4.1-mini (the first proof runs), at roughly $0.003–0.006 LLM cost; the default is now gpt-6.3-astra plus $1.50 of dataset purchases.
 - The Critic rejected round 1 at 7/10 and approved round 2 at 9/10.
 
 ## Sponsors used

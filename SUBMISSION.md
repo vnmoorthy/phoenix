@@ -25,7 +25,7 @@ Recovery evidence (run `phx-2fae762c`): KILL during `analyze` → steps 1–4 (P
 
 Run it: `./start.sh` → http://localhost:5173 (see the README for the .env setup).
 
-**PROJECT.STACK:** ☑ Diagrid ☑ Neo4j (Relate) ☐ CrewAI (crew pattern, not the library) ☐ Nasiko · Other: Dapr Workflows, OpenAI gpt-4.1-mini, FastAPI, React, Three.js / React Three Fiber, SQLite, Blender
+**PROJECT.STACK:** ☑ Diagrid ☑ Neo4j (Relate) ☐ CrewAI (crew pattern, not the library) ☐ Nasiko · Other: Dapr Workflows, OpenAI gpt-6.3-astra, FastAPI, React, Three.js / React Three Fiber, SQLite, Blender
 
 **GIT.REMOTE:** https://github.com/vnmoorthy/phoenix
 

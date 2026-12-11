@@ -96,7 +96,7 @@ flowchart LR
     end
 
     GW["👻 Ghost worker<br/>same crew, no durability"]
-    LLM["🧠 OpenAI gpt-4.1-mini"]
+    LLM["🧠 OpenAI gpt-6.3-astra"]
     REL[("🕸️ Relate by Neo4j<br/>embedded Cypher graph")]
     DB[("🧾 SQLite ledger<br/>events · executions · purchases · outbox")]
     MKT["💳 Sandbox data market<br/>idempotency keys"]
@@ -259,7 +259,7 @@ assets/            Blender-rendered hero art
 
 - **[Diagrid Catalyst](https://www.diagrid.io)** (Dapr Workflows) for durable execution, history replay, retries, fan-out/fan-in and external events
 - **[Relate by Neo4j](https://relatedb.ai)**: an embedded Cypher graph database used for agent memory
-- **OpenAI** `gpt-4.1-mini` with JSON mode
+- **OpenAI** `gpt-6.3-astra` with JSON mode
 - **FastAPI**, **SQLite (WAL)**, **React**, **Three.js / React Three Fiber**, **Framer Motion**
 - **Blender** for the hero art
 
