@@ -275,7 +275,7 @@ def race(rid: str):
         ghost = {"run": g["run"], "metrics": g["metrics"], "steps": g["steps"]}
         saved = {"cost": round(g["metrics"]["cost"] - d["metrics"]["cost"], 4),
                  "tokens": g["metrics"]["tokens"] - d["metrics"]["tokens"],
-                 "secs": round(g["metrics"]["wall_secs"] - d["metrics"]["wall_secs"], 1),
+                 "secs": round(max(0.0, g["metrics"]["wall_secs"] - d["metrics"]["wall_secs"]), 1),
                  "llm_calls": g["metrics"]["llm_calls"] - d["metrics"]["llm_calls"]}
     return {"durable": durable, "ghost": ghost, "saved": saved,
             "projected": {"runs_per_day": 10000, "annual_cost_saved": round(max(0.0, saved["cost"]) * 10000 * 365, 0)}}

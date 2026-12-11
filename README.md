@@ -16,7 +16,11 @@ PHOENIX runs a multi-agent AI crew as a durable workflow. You kill it mid-though
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffb347?style=for-the-badge)](LICENSE)
 
-**[Quickstart](#-quickstart) · [How it works](#-architecture) · [Proof](#-proof-a-real-run-on-diagrid-catalyst) · [10-minute demo](#-the-10-minute-demo) · [Deck](deck/index.html)**
+### [▶ Try the live demo](https://vnmoorthy.github.io/phoenix/) · [🎞 Watch the deck](https://vnmoorthy.github.io/phoenix/deck/)
+
+**[Quickstart](#-quickstart) · [How it works](#-architecture) · [Proof](#-proof-a-real-run-on-diagrid-catalyst) · [10-minute demo](#-the-10-minute-demo) · [Deck (PPTX)](deck/PHOENIX.pptx)**
+
+<sub>The hosted demo runs the full UI in **simulation mode**, entirely in your browser. Run it locally (below) to drive real workflows on Diagrid Catalyst.</sub>
 
 *Built in one day at **Durable Agents Hack Day: Agents That Won't Quit** (AWS Builder Loft, San Francisco, Dec 11 2026).*
 
@@ -157,6 +161,17 @@ A live run: KILL while `analyze` is mid-flight, then human approval, against **D
 A second run (`phx-3ad0254d`) layered on a **429 storm + poison step** (the Scouts failed and were retried by Diagrid's RetryPolicy), a **KILL during the retries** and a **second KILL while the human gate was waiting**. The approval was delivered to the *third* worker process, which published, and the run completed. This is how Diagrid's own console shows it: the parallel Scout fan-out with retry badges, then the join, then the rest of the crew.
 
 <img src="assets/diagrid-console-run.jpg" alt="Diagrid Catalyst console showing the phoenix_mission run: plan, 3 parallel scouts with retries, analyze, graph_query, draft…" width="100%"/>
+
+
+## 🎞 The pitch in 10 slides
+
+| | |
+|---|---|
+| <img src="deck/slides/slide-02.jpg" width="100%"/> | <img src="deck/slides/slide-03.jpg" width="100%"/> |
+| <img src="deck/slides/slide-05.jpg" width="100%"/> | <img src="deck/slides/slide-06.jpg" width="100%"/> |
+| <img src="deck/slides/slide-07.jpg" width="100%"/> | <img src="deck/slides/slide-08.jpg" width="100%"/> |
+
+The motion-graphics deck is [`deck/index.html`](deck/index.html) (press `F` for fullscreen, `→` to advance). It's also available as [PowerPoint](deck/PHOENIX.pptx) with transitions and speaker notes, and there's a 3-minute talk track in [STORYBOARD.md](STORYBOARD.md).
 
 ## 🚀 Quickstart
 
