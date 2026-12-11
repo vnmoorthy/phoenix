@@ -1,0 +1,13 @@
+[project]
+name = "durable-engine"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "dapr==1.19.0",
+    "python-dotenv>=1.0",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "openai>=1.50",
+    "httpx>=0.27",
+    "relate-db==1.5.0",
+]
