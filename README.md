@@ -263,6 +263,10 @@ assets/            Blender-rendered hero art
 - **FastAPI**, **SQLite (WAL)**, **React**, **Three.js / React Three Fiber**, **Framer Motion**
 - **Blender** for the hero art
 
+## 🧠 How we picked this idea
+
+We brainstormed 50 ideas, expanded the top 10 into full product concepts, and ran an **8-agent judge panel** (durable-execution architect, platform product lead, devrel, agent-framework lead, graph-DB advocate, observability lead, VC, design/UX) that scored each concept on 9 metrics. PHOENIX won 6 of 8 first-place votes. See [`docs/ideation/`](docs/ideation/).
+
 ## 🗺 Roadmap
 
 - [ ] `pip install phoenix-chaos`: wrap *any* agent (CrewAI, LangGraph, OpenAI Agents) and get a durability scorecard
