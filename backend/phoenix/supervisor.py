@@ -103,7 +103,7 @@ class Supervisor:
                     w.down_until = now + 5
                     w.popen = None
                     continue
-                if now >= w.down_until:
+                if now >= w.down_until and not self._stop.is_set() and w.enabled:
                     w.start()
             time.sleep(0.25)
 

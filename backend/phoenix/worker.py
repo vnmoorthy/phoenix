@@ -11,7 +11,21 @@ from . import store  # noqa: E402
 from .workflow import wfr  # noqa: E402
 
 
+def _exit_with_parent() -> None:
+    """Die with the API process: an orphaned worker would compete for the same work."""
+    import threading
+    parent = os.getppid()
+
+    def _watch():
+        while True:
+            if os.getppid() != parent:
+                os._exit(0)
+            time.sleep(0.5)
+    threading.Thread(target=_watch, daemon=True, name="parent-watch").start()
+
+
 def main() -> None:
+    _exit_with_parent()
     store.init()
     pid = os.getpid()
     store.worker_up("durable", pid, ready=False)

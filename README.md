@@ -26,6 +26,18 @@ PHOENIX runs a multi-agent AI crew as a durable workflow. You kill it mid-though
 
 </div>
 
+<div align="center">
+
+| 🔥 Live: the crew mid-mission (durable vs ghost) | 💀 KILL: SIGKILL mid-thought |
+|---|---|
+| <img src="assets/screenshot-live.jpg" width="100%"/> | <img src="assets/screenshot-kill.jpg" width="100%"/> |
+
+<img src="assets/screenshot-scorecard.jpg" width="100%" alt="Run completed after a kill while waiting for human approval: Certificate of Durability, grade S"/>
+
+<sub>A real run on Diagrid Catalyst: killed while the human gate was waiting, resurrected, approved from the UI, published. <b>Grade S · 10 steps reused · 0 redone · 3 duplicate charges prevented.</b></sub>
+
+</div>
+
 ---
 
 ## 💀 The problem
